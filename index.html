@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IAI Notícias</title>
+  <meta name="description" content="Portal de notícias fictícias: Esportes, Política, Moda, Saúde, Beleza e Entretenimento." />
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root{
+      --bg:#0b1020; /* dark */
+      --card:#121a36;
+      --muted:#8aa0ff;
+      --txt:#e8ecff;
+      --accent:#6366f1;
+      --accent-2:#22c55e;
+      --chip:#1f2a56;
+      --border:#1b2347;
+      --shadow:0 10px 25px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    .light{
+      --bg:#f7f9ff; /* light */
+      --card:#ffffff;
+      --muted:#3b4cbc;
+      --txt:#0b1020;
+      --accent:#4f46e5;
+      --accent-2:#16a34a;
+      --chip:#eef2ff;
+      --border:#e5e7eb;
+      --shadow:0 8px 16px rgba(0,0,0,.08);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background:linear-gradient(180deg, var(--bg) 0%, color-mix(in oklab, var(--bg), #ffffff 3%) 100%);
+      color:var(--txt);
+    }
+    a{color:inherit; text-decoration:none}
+    img{display:block; max-width:100%; border-radius:calc(var(--radius) - 6px)}
+
+    /* Layout */
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(120%) blur(8px);
+      background:color-mix(in oklab, var(--bg), #000 6%);
+      border-bottom:1px solid var(--border);
+    }
+    .wrap{max-width:1200px; margin:auto; padding:16px}
+    .topbar{display:flex; align-items:center; gap:14px}
+    .logo{display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.2px}
+    .logo .dot{width:12px; height:12px; border-radius:999px; background:conic-gradient(from 90deg,var(--accent),var(--accent-2)); box-shadow:0 0 0 3px color-mix(in oklab, var(--accent), #000 75%)}
+
+    .search{position:relative; flex:1}
+    .search input{
+      width:100%; padding:12px 44px; border-radius:999px; border:1px solid var(--border);
+      background:linear-gradient(180deg, color-mix(in oklab, var(--card), #000 2%), color-mix(in oklab, var(--card), #000 6%));
+      color:var(--txt); outline:none; box-shadow:var(--shadow);
+    }
+    .search .icon{position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.7}
+
+    .actions{display:flex; align-items:center; gap:10px}
+    .btn{appearance:none; border:1px solid var(--border); background:var(--card); color:var(--txt); padding:10px 14px; border-radius:999px; cursor:pointer; box-shadow:var(--shadow)}
+    .btn:hover{transform:translateY(-1px)}
+
+    nav{border-top:1px dashed var(--border);}
+    .tabs{display:flex; flex-wrap:wrap; gap:10px; padding-top:10px}
+    .tab{padding:10px 14px; background:var(--chip); border:1px solid var(--border); border-radius:999px; font-weight:600; cursor:pointer}
+    .tab.active{outline:2px solid color-mix(in oklab, var(--accent), #fff 20%); background:linear-gradient(180deg, var(--chip), color-mix(in oklab, var(--chip), #fff 6%))}
+
+    .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:16px; margin-top:18px}
+    .col-span-8{grid-column:span 8}
+    .col-span-4{grid-column:span 4}
+
+    .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow)}
+    .card-body{padding:16px}
+    .badge{display:inline-flex; align-items:center; gap:8px; font-size:.8rem; padding:6px 10px; background:var(--chip); border:1px solid var(--border); border-radius:999px}
+    .meta{display:flex; gap:10px; flex-wrap:wrap; color:rgba(127,140,255,.9); font-size:.9rem}
+
+    .title{font-size:1.25rem; line-height:1.25; margin:10px 0}
+    .excerpt{opacity:.85}
+
+    .ticker{display:flex; gap:12px; align-items:center; overflow:auto; padding:10px 0}
+    .ticker .pill{white-space:nowrap; padding:8px 12px; background:var(--chip); border:1px solid var(--border); border-radius:999px}
+
+    .aside .widget{padding:16px; border:1px dashed var(--border); border-radius:var(--radius)}
+
+    footer{margin-top:40px; border-top:1px dashed var(--border);}
+
+    /* Article view */
+    .article-hero{display:grid; gap:16px}
+    .article-hero h1{font-size:2rem; margin:0}
+    .article-hero .cover{border-radius:var(--radius)}
+    .article-content{line-height:1.7; font-size:1.05rem}
+    .article-content p{margin:1em 0}
+
+    /* Drawer (mobile nav) */
+    .drawer{display:none}
+
+    /* Responsive */
+    @media (max-width: 1024px){
+      .col-span-8{grid-column:span 12}
+      .col-span-4{grid-column:span 12}
+    }
+    @media (max-width: 720px){
+      .topbar{gap:10px}
+      .search{display:none}
+      .drawer{display:block}
+      .tabs{overflow:auto; white-space:nowrap; padding-bottom:6px}
+      .title{font-size:1.1rem}
+      .article-hero h1{font-size:1.5rem}
+    }
+
+    /* Utilities */
+    .hide{display:none !important}
+    .row{display:flex; gap:10px; align-items:center}
+    .space{flex:1}
+    .chip{padding:8px 10px; border:1px solid var(--border); border-radius:999px; background:var(--chip)}
+    .muted{opacity:.9; color:var(--muted)}
+    .shadow{box-shadow:var(--shadow)}
+    .center{display:flex; align-items:center; justify-content:center}
+    .mb-1{margin-bottom:8px}
+    .mb-2{margin-bottom:14px}
+    .mb-3{margin-bottom:20px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <button class="btn drawer" id="btnMenu">☰</button>
+        <a href="#/" class="logo" id="homeLink"><span class="dot"></span> IAI <span class="muted">Notícias</span></a>
+        <div class="search">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="M21 21l-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Busque por título, tema ou tag..."/>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btnTheme" title="Alternar tema">🌓</button>
+          <button class="btn" id="btnAssinar" title="Assine a newsletter">✉️ Assinar</button>
+        </div>
+      </div>
+      <nav>
+        <div class="tabs" id="tabs"></div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="homeView">
+      <div class="ticker" id="ticker"></div>
+
+      <div class="grid">
+        <div class="col-span-8" id="feed"></div>
+        <aside class="col-span-4 aside">
+          <div class="widget mb-3">
+            <div class="row mb-1"><strong>Trending</strong><span class="space"></span><small class="muted">atualizado agora</small></div>
+            <div class="row" id="trending"></div>
+          </div>
+
+          <div class="widget mb-3">
+            <strong>Tags populares</strong>
+            <div class="row" id="tags"></div>
+          </div>
+
+          <div class="widget">
+            <strong>Newsletter</strong>
+            <p>Receba o resumo diário com as principais manchetes.</p>
+            <form id="formNewsletter" class="row">
+              <input id="email" type="email" placeholder="seu@email.com" style="flex:1; padding:10px 12px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--txt)" required />
+              <button class="btn" type="submit">Quero receber</button>
+            </form>
+            <small class="muted" id="nlMsg"></small>
+          </div>
+        </aside>
+      </div>
+
+      <div class="center mb-3"><button class="btn" id="btnMais">Carregar mais</button></div>
+    </section>
+
+    <section id="articleView" class="hide"></section>
+  </main>
+
+  <footer class="wrap">
+    <div class="row">
+      <div><strong>IAI Enterpriser</strong> — Para demonstração.</div>
+      <span class="space"></span>
+      <div class="row" style="gap:6px">
+        <a class="chip" href="#/sobre">Sobre</a>
+        <a class="chip" href="#/contato">Contato</a>
+        <a class="chip" href="#/privacidade">Privacidade</a>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <small class="muted">© 2025, IAI Enterpriser/IAI Notícias/IAI Bot. Feito com HTML, CSS e JS puros. Todo o conteúdo é fictício.</small>
+    </div>
+  </footer>
+
+  <template id="tplCard">
+    <article class="card shadow">
+      <img class="cover" alt="Capa" loading="lazy" />
+      <div class="card-body">
+        <div class="row mb-1">
+          <span class="badge"><span class="dot" style="width:8px;height:8px;border-radius:999px;background:var(--accent)"></span><span class="category"></span></span>
+          <span class="space"></span>
+          <button class="btn btn-save" title="Salvar">☆</button>
+        </div>
+        <a class="title link"></a>
+        <p class="excerpt"></p>
+        <div class="meta">
+          <span class="date"></span>
+          <span>•</span>
+          <span class="author"></span>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    // --------------------------
+    // Dados de Matéria
+    // --------------------------
+    const CATS = ["Todos","Esportes","Política","Moda","Saúde","Beleza","Entretenimento"];
+
+    const ARTICLES = [
+      // Esportes
+      {id:'esp-1', cat:'Esportes', title:'O Novo Mundial de Clubes Traz de Volta a Visão do Futebol Brasileiro Como em Eras Passadas!', author:'Analice', date:'26/08/2025 09:30',
+        tags:['futebol','final','copa'], excerpt:'O novo formato do Mundial de Clubes da FIFA está mexendo com o cenário do futebol global.', cover:'https://t2.tudocdn.net/762185?w=824&h=494',
+        content:[
+          'O Brasil já começa a sentir os efeitos. Segundo a BBC Sport, o torneio seguirá um modelo semelhante ao da Copa do Mundo, com 32 clubes divididos em oito grupos de quatro, sendo os dois melhores de cada grupo classificados para a fase de mata-mata. A ideia da FIFA é tornar a competição mais atrativa, abrangente e rentável, tanto para o público quanto para os clubes envolvidos (BBC Sport).',
+          'Com isso, clubes brasileiros como Flamengo, Palmeiras, Fluminense e Botafogo passaram a ganhar destaque na mídia internacional e entre as novas gerações de torcedores ao redor do mundo. Essa visibilidade tem resgatado a imagem do futebol brasileiro que encantou o planeta em outras épocas — com o Santos de Pelé, o Flamengo de Zico, o São Paulo de Raí ou o Corinthians de Rivellino.',
+          'Mais do que nostalgia, esse novo cenário abre portas reais. A presença no torneio, com transmissão global, pode atrair investimentos, ampliar o alcance das marcas dos clubes e até facilitar contratações de jogadores vindos do mercado europeu. Em matéria publicada pelo Globo Esporte, especialistas avaliam que essa projeção internacional “pode reposicionar os clubes brasileiros na vitrine global, especialmente se houver bom desempenho dentro de campo” (Globo Esporte).',
+          'Outro ponto fundamental é o avanço tecnológico. Ferramentas como o impedimento semi-automático e a bola com chip, que avisa automaticamente no relógio do árbitro se a bola cruzou totalmente a linha do gol, tornam o jogo mais justo e fluido. Menos paradas, menos polêmica e mais bola rolando.',
+          'O Brasil tem talento, história e paixão. Agora, com o empurrão do novo Mundial de Clubes, tem também uma nova vitrine para mostrar sua força. O jogo está em campo — e a hora de brilhar é agora...',
+          'Históricos de Times Brasileiros Campeão no Mundial',
+          'O Futebol Brasileiro Segundo o Globo Esporte, “ sempre se destacou no cenário internacional, e o Mundial de Clubes da FIFA não é exceção. Com 10 títulos conquistados, o Brasil é o segundo país com mais conquistas na história do torneio, atrás apenas da Espanha, que soma 13 títulos. Entre os clubes brasileiros que brilharam na competição estão Corinthians, São Paulo e Internacional, que já levantaram o troféu, além de Flamengo, Palmeiras, Fluminense e Botafogo, que representarão o país na edição de 2025” (ge.globo.com).',
+          '<h2>Segue a Lista das partições do Clubes Brasileiros:</h2>',
+          '<h3>Santos (1962)</h3>',
+          "<img src='https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Times_do_Santos_e_Benfica_na_Copa_Intercontinental_de_1962.tif/lossy-page1-400px-Times_do_Santos_e_Benfica_na_Copa_Intercontinental_de_1962.tif.jpg' alt='Time do Santos(1962)' style='max-width:100%;border-radius:12px;margin:16px 0;'>",
+          'O Santos foi o primeiro clube brasileiro a ser campeão mundial. Na época foram disputados dois jogos contra o Benfica. Sendo o primeiro jogo no Maracanã com 90 mil pessoas vibrando no estádio o Peixe saio com a vitória por 3 a 2. Pelé marcando duas vezes e um do Coutinho já o do time português dois gols marcado por Santana. Agora na Volta no Estádio da Luz na Casa do Benfica o Santos deu um baile ganhado do time português de 5 a 2, sendo que conseguiu abrir uma vantagem de 5 a 0 com pele fazendo hat-trick e gols de Coutinho e Pepe mas nós minutos finais o Benfica desconta com Santana e Eusébio sendo assim o Santos de Pelé e companhia trazendo o primeiro mundial para o Brasil.',
+          '<h3>Santos (1963)</h3>',
+          "<img src='https://agenciach.com.br/wp-content/uploads/2023/11/Santos-bicampeao-mundial-de-clubes-1962-1963.jpg' alt='Time do Santos(1963)' style='max-width:100%;border-radius:12px;margin:16px 0;'>",
+          'O Santos, mais uma vez campeão da Libertadores, chegava novamente à final do Mundial, desta vez diante de um adversário de peso: o Milan, tradicional clube italiano que deu trabalho aos brasileiros.No primeiro jogo, vitória dos italianos por 4 a 2, com gols de Giovanni Trapattoni, Amarildo (duas vezes) e Mora para o time rossonero. Pelé marcou os dois gols do Peixe.No segundo jogo, o susto: o Santos foi para o intervalo perdendo por 2 a 0, com gols de Mazzola e Mora. Mas, na etapa final, veio a reação heroica. O Peixe virou e venceu por 4 a 2, com dois gols de Pelé, um de Almir e outro de Mengálvio, forçando a realização de uma terceira partida. No jogo decisivo, muita emoção, mas poucos gols. Um pênalti cobrado por Dalmo garantiu a vitória santista por 1 a 0. Assim, o Santos se tornava bicampeão mundial.',
+          '<h3>Flamengo (1981)</h3>',
+          "<img src='https://lncimg.lance.com.br/cdn-cgi/image/width=950,quality=75,fit=pad,format=webp/uploads/2019/11/21/5dd6dec2591bb.jpeg' alt='' style='max-width:100%;border-radius:12px;margin:16px 0;'>",
+          'Depois de tempos do triunfo do Santos o Flamengo vem a ser o segundo Clube brasileiro a ganhar o Mundial. Diante de seu aniversário Liverpool um time inglês o Flamengo colocou eles na roda ganhando por 3 a 0 e um jogo único com gols de Nunes (duas vezes) e Adílio. Sendo o segundo Clube brasileiro a ganhar o Mundial e o primeiro clube carioca com essa conquista. Sendo o Zico eleito o melhor da partida com duas assistência.',
+          '<h3>Grêmio (1983)</h3>',
+          "<img src='https://gremio1903.wordpress.com/files/2008/02/campeao-do-mundo-1983.jpg' alt='' style='max-width:100%;border-radius:12px;margin:16px 0;'>",
+          'Em 1983 foi o ano do Grêmio fazer a sua conquista em cima do Hamburgo. O Grêmio abriu o placar com o Renato gaúcho na época estrala da casa, mas o time alemão empatou no final com o gol de Schröder levando para a prorrogação. Já na prorrogação a Estela do Renato gaúcho brilha mais uma vez decretando a vitória por 2 a 1 e levando o Grêmio a conquistar o título mundial.',
+          '<h3>São Paulo (1992)</h3>',
+          "<img src='https://lncimg.lance.com.br/cdn-cgi/image/width=950,quality=75,fit=pad,format=webp/uploads/2017/12/09/5a2c64d007997.jpeg' alt='' style='max-width:100%;border-radius:12px;margin:16px 0;'>",
+          'A era do São Paulo em 1992 foi a conquista do primeiro título entre os três do mundial que o Clube ganhou. O São Paulo chegou enfrentando uma potência do Futebol Espanhol o Barcelona com suas estrelas como: Ronald Koeman, Pepe Guardiola, Michel Laudrup e Stoichkov. É já no primeiro tempo os espanhóis saem na frente com o gol do Stoichkov, porém no final do primeiro tempo Raí aparece e empata o jogo levando para o intervalo o empate. Agora no segundo tempo Raí e eleito o craque do jogo por decreta a vitória por 2 a 1 encima dos Espanhóis.',
+          '<h3>São Paulo (1993)</h3>',
+          "<img src='https://lncimg.lance.com.br/cdn-cgi/image/width=1280,height=720,quality=75,fit=cover/uploads/2019/08/07/5d4b3a6784494.jpeg' alt='' style='max-width:100%;border-radius:12px;margin:16px 0;'>",
+          'O ano do Bicampeonato, de novo o São Paulo em mais uma final agora contra o Milan, pois o Olympique de Marselha que foi o campeão da liga dos campeões não pode comparecer. E mais uma vez o Tricolor teve um jogo duríssimo com Palhinha abrindo no primeiro tempo e o Massaro empatando no finalzinho. São Paulo amplia com Toninho Cerozo e Papin deixa tudo igual novamente. Mais uma jogada acontece aos 42 do segundo tempo Muller recebeu um lançamento lindo e dividindo com o goleiro Rossi faz o 3 a 2 para o São Paulo colocando os Tricolores como o Segundo Clube brasileiro a ganhar duas vezes consecutivos o Mundial após o Santos.',
+          '<h3>Corinthians (2000)</h3>',
+          "<img src='https://static.corinthians.com.br/uploads/d1c07523ec713543fb5fe6c572db1255.jpg' alt='' style='max-width:100%;border-radius:12px;margin:16px 0;'>",
+          'O Timão foi campeão mundial organizado pela FIFA. E também foi a primeira edição com mais de dois times brasileiros. Esse estilo foi que deu ao Corinthians a oportunidade de jogar com o Real Madrid e empatar e a ir a final depois da vitória de 2 a 0 no Al Nassr. Tendo na final confronto entre Corinthians e Vasco, sendo levado para os pênaltis e acabando consangrando o Timão campeão mundial por 4 a 3 nos pênaltis tendo como "vilão" o Edmundo que perdeu a cobrança decisiva.',
+          '<h3>São Paulo (2005)</h3>',
+          "<img src='https://cdn-img.zerozero.pt/img/history/imgS620I12244T20200514123127.jpg' alt='' style='max-width:100%;border-radius:12px;margin:16px 0;'>",
+          'Chegada a hora de brilhar 2005 o ano do Tri. Mais uma Vez o Brasil na história depois de algum tempos São Paulo chega em outra final. Agora com a liderança de Rogério Ceni um goleiro fenomenal. Os Tricolores enfrentaram dificuldades na partida da semifinal contra o Al-Ittihad, da Arábia Saudita. Amoroso abriu o placar para os Tricolores e Naor empatou ainda no primeiro tempo para os Sauditas. Nos minutos finais temos dois gols para os Tricolores sendo mais um do Amoroso e Rogério Ceni de Pênalti levando o São Paulo para mais uma final. Agora diante do Liverpool a partida foi ganha por 1 a 0 com o gol do Mineiro. Mais o Rogério Ceni foi um dos grandes nomes marcado nessa final com uma atuação espetacular que marcou sua carreira. Sendo assim o São Paulo consagrando tricampeão mundial.',
+          '<h3>Internacional (2006)</h3>',
+          "<img src='https://i.pinimg.com/736x/b1/59/80/b159809490072c5bc787444fd015dde7.jpg' alt='' style='max-width:100%;border-radius:12px;margin:16px 0;'>",
+          'O amor era 2006 quando o Internacional estava no seu auge. O técnico no comando era Abel Braga e a liderança do seu Craque Fernandão (Fernando Lúcio da Costa). O Colorado teve um herói improvável na final. Mais vamos voltar um pouco, na semifinal o Colorado tive como adversário o Al Ahly, do Egito. O Jovem Alexandre Pato abre o marcado para os Colorados e Flávio empatou para os egípcios mais Luiz Adriano marcar e leva o Internacional a sua Primeira final. Na Final o Internacional teve uma grande pedra pela frente, tinha de enfrentar o Barcelona de Ronaldinho gaúcho até então o melhor jogador do Mundo. Um dos destaques foi o goleiro Clemer que atuou fazendo defesas milagrosas, e Adriano Gabiru como o herói da partida.',
+          '<h3>Corinthians (2012)</h3>',
+          "<img src='https://conteudo.imguol.com.br/c/esporte/4f/2020/05/15/time-do-corinthians-posado-antes-da-final-do-mundial-de-clubes-de-2012-contra-o-chelsea-1589571825335_v2_4x3.jpg' alt='' style='max-width:100%;border-radius:12px;margin:16px 0;'>",
+          'Em 2012 o ano do Bicampeonato do Corinthians e também o último ano de um time brasileiro campeão do mundo até os dias de hoje.Com a invasão corintiana no Japão, segundo a FIFA foram 30 mil torcedores do clube paulista para assistir o jogo contra o Chelsea. Ainda antes da final teve o confronto contra o Al Ahly por um a zero com o gol do Paolo Guerreiro levando o Timão para a Final. Agora contra o Chelsea o Cássio foi um grande destaque fechando o gol do timão contra os blues e o Paolo Guerreiro mais uma vez veio e decidiu garantindo o bicampeonato. Esses foram os feitos históricos dos Clubes Brasileiros diante do Mundial agora com o Novo Mundial de Clubes da FIFA e hora de voltarmos a estar no destaque do mundo.',
+          
+        ]},
+      {id:'esp-2', cat:'Esportes', title:'Recorde continental nos 100m rasos surpreende público', author:'Carlos Menezes', date:'25/08/2025 19:05',
+        tags:['atletismo','recorde'], excerpt:'Velocista de 20 anos crava 9s82 com vento legal e aponta para Mundial.', cover:placeholder('Sprint'),
+        content:[
+          'A marca de 9s82 coloca o atleta entre os cinco mais rápidos da história do continente.',
+          'Comissão técnica projeta foco em largada e fase de aceleração nas próximas semanas.'
+        ]},
+
+      // Política
+      {id:'pol-1', cat:'Política', title:'De habilitados a proprietários: O papel das políticas sociais na busca por autonomia da juventude de baixa renda.', author:'Vitória', date:'24/08/2025 14:20',
+        tags:['transparência','governo digital'], excerpt:'Texto prevê painéis públicos de dados e auditorias cidadãs anuais.', cover:'https://www.revistacaminhoneiro.com.br/uploads/img/blog_posts/40/7032465cb9b8425e0dfeea6f2d8f60a7.jpg',
+        content:[
+          'A criação da CNH Social, sancionada pelo presidente Lula, representa um avanço significativo na democratização do acesso à mobilidade. Jovens de baixa renda cadastrados no Cadastro Único de Programas Sociais do Governo Federal (CadÚnico) agora podem obter gratuitamente a Carteira Nacional de Habilitação, com os custos cobertos por recursos arrecadados com multas de trânsito. ',
+          'Segundo o governo, essa medida abre novas oportunidades de inserção no mercado de trabalho em setores como transporte de passageiros, entregas, serviços rurais e no deslocamento urbano - especialmente em regiões que possuem transporte público precário. Entretanto, apesar da CNH Social ser um ponto de partida, não deve ser vista como solução isolada para a conquista da autonomia. Visto que embora sua implementação esteja em expansão, a oferta de vagas ainda é limitada e possui critérios restritivos.',
+          'Nesse contexto, outras iniciativas também ganham relevância no debate dos jovens em busca de independência. O programa Minha Casa Minha Vida, por exemplo, tem se mostrado um instrumento importante na construção da autonomia habitacional deste público. Com subsídios que facilitam o acesso à moradia e condições de financiamento adaptadas à realidade de famílias de baixa renda, muitos jovens têm conseguido conquistar o primeiro imóvel ainda na faixa dos 20 anos. ',
+          'Para jovens que vivem em situação de vulnerabilidade social, o acesso à moradia própria é um passo crucial para a construção de uma vida autônoma. Ao garantir um espaço fixo e digno para viver, o jovem pode planejar melhor sua vida, investir nos estudos ou na carreira, e construir um futuro com mais perspectiva. Cabe destacar que ter um endereço fixo e estável é, também, requisito básico para conseguir um emprego formal. Contudo, a localização dos empreendimentos do programa, muitas vezes distante dos polos urbanos, limita o acesso a oportunidades de trabalho e estudo, ao forçar os jovens a lidar com longos deslocamentos.',
+          'Outro pilar importante é o Programa Jovem Aprendiz, que promove a inserção de adolescentes e jovens no mercado de trabalho com carteira assinada, acesso a direitos trabalhistas e formação técnico-profissional. Amparado pela Lei do Aprendiz, o programa estabelece que empresas de médio e grande porte devem destinar de 5% a 15% de suas vagas a jovens aprendizes. Entretanto, embora previsto em lei, o programa ainda não alcança de forma efetiva os jovens que mais precisam - pessoas pretas, pardas e de baixa renda.',
+          'Na prática, muitas vezes faltam informações, acompanhamento escolar, acesso digital e apoio logístico para que esses jovens consigam participar dos processos seletivos.Como resultado, grande parte desses jovens acaba recorrendo ao trabalho informal como alternativa imediata de sobrevivência.',
+          'A informalidade, nesses casos, não é uma escolha, mas uma consequência da ausência de políticas públicas mais abrangentes de empregabilidade que garantam acesso real, contínuo e adaptado às condições desses jovens.',
+          'Portanto, para que essas políticas públicas cumpram, de fato, seu papel transformador, é preciso transpor barreiras estruturais e chegar também a quem mais precisa, uma vez que um país onde o acesso só é garantido para alguns, não é um país sustentável para ninguém.',
+        ]},
+      {id:'pol-2', cat:'Política', title:'Cidades costeiras firmam pacto climático por energia limpa', author:'Heitor Nogueira', date:'22/08/2025 08:10',
+        tags:['clima','energia','cidades'], excerpt:'Municípios planejam consórcios para comprar eletricidade renovável e ônibus elétricos.', cover:placeholder(''),
+        content:[
+          'O pacto inclui metas de neutralidade de carbono até 2040.',
+          'Prefeitos avaliam emissão de títulos verdes para financiar a transição.'
+        ]},
+
+      // Moda
+      {id:'mod-1', cat:'Moda', title:'Brasil na Passarela Global: Como as Parcerias de Marcas Brasileiras com Celebridades Internacionais Estão Transformando a Moda', author:'Lara Feitosa', date:'26/08/2025 11:00',
+        tags:['tendências','desfile'], excerpt:'O novo olhar do mundo sobre a moda brasileira.', cover:'https://www.melissa.com.br/file/v4971672205486029594/general/202507_LP_MelissaBR_Diesel_Mobile_01.jpg',
+        content:[
+          'Nos últimos meses, a moda brasileira vem ganhando cada vez mais destaque no cenário global — e o motivo tem nome (e sobrenome): colaborações estratégicas com nomes de peso da moda e do entretenimento. Marcas como Havaianas e Melissa estão se unindo a celebridades internacionais e gigantes da moda para reposicionar a imagem da moda nacional, conquistar novos mercados e, claro, lançar coleções que viram objeto de desejo instantâneo.',
+          'Um dos casos mais recentes e comentados foi o da Havaianas com Gigi Hadid. A modelo foi anunciada como embaixadora global da marca e também atuou como diretora criativa em uma coleção cápsula lançada em maio de 2025. A linha trouxe estampas que remetem à estética californiana dos anos 90, com elementos como pôr do sol, ondas e cores vibrantes. Além dos modelos especiais (Top e Slim Square), a collab contou com embalagens personalizadas, assinatura da Gigi e edição limitada — um verdadeiro item de colecionador.',
+          'Não bastasse isso, Kylie Jenner, uma das personalidades mais influentes da cultura pop, foi flagrada usando modelos exclusivos da Havaianas durante o verão europeu. Entre eles, pares raros da colaboração com a marca espanhola Gimaguas, com apenas 150 unidades produzidas. Resultado? Sold out imediato e um boom de buscas pelas sandálias nas redes sociais.',
+          'Ainda que rumores sobre parcerias entre Diesel e Melissa ou Zara e Havaianas não tenham sido confirmados oficialmente, o que já se observa é uma tendência clara: o mundo da moda está, finalmente, olhando para o Brasil com outros olhos — e com muito interesse.',
+          'Por que isso importa?',
+          'Essas colaborações vão muito além do marketing: elas reposicionam marcas brasileiras no cenário internacional, elevando seu status e ampliando sua presença em mercados estratégicos como Europa, América do Norte e Ásia. Ter Gigi Hadid ou Kylie Jenner usando uma marca brasileira significa muito mais do que curtidas no Instagram. Significa acesso a um novo público, construção de imagem e, principalmente, valorização do que é feito aqui.',
+          'E isso se reflete também na forma como a brasilidade é ressignificada. De símbolo popular e cotidiano, o chinelo Havaianas, por exemplo, se transforma em item fashion, sem perder sua essência. A globalização das marcas brasileiras reforça uma identidade cultural única, que mistura cores, conforto, tropicalidade e criatividade — elementos cada vez mais desejados no mercado fashion.',
+          'Os benefícios para o Brasil',
+          'As vantagens dessas parcerias são múltiplas: Geração de receita e visibilidade internacional, Acesso a novos mercados e públicos, Fortalecimento da imagem cultural do Brasil no exterior, Inovação e reposicionamento de marca com valor agregado',
+          'Além disso, essas iniciativas ajudam a combater a banalização e a pirataria. Quando um produto brasileiro é desejado, limitado e fashion, ele ganha status — e status atrai valor. As marcas passam a ser vistas como criadoras de tendências, não apenas como fornecedoras de commodities de moda.',
+          'O novo olhar do mundo sobre a moda brasileira',
+          'Com essas colaborações, o Brasil deixa de ser apenas fornecedor de matérias-primas ou mão de obra barata e assume o papel de protagonista criativo. A moda brasileira mostra que tem o que o mundo quer: originalidade, frescor, identidade e — talvez o mais importante — um estilo de vida que inspira.',
+          'Esse movimento fortalece a economia criativa, abre portas para novos talentos e reafirma o Brasil como uma potência cultural. As collabs de marcas nacionais com estrelas globais são mais do que um sucesso de vendas. Elas são um símbolo de mudança: um Brasil que exporta moda, cultura e autenticidade.',
+   
+        ]},
+      {id:'mod-2', cat:'Moda', title:'Tênis minimalista vira queridinho do streetwear', author:'Rafa Moreira', date:'23/08/2025 17:40',
+        tags:['street','sneaker'], excerpt:'Silhueta limpa e sola confortável conquistam celebridades e atletas.', cover:placeholder('Sneaker'),
+        content:[
+          'Marcas apostam em colaborações com artistas locais.',
+          'O modelo ganhou versões veganas e de materiais bio-based.'
+        ]},
+
+      // Saúde
+      {id:'sau-1', cat:'Saúde', title:'As artes marciais podem te trazer benefícios que você nem imagina. Descubra agora quais são.', author:'Michael', date:'21/08/2025 12:15',
+        tags:['bem-estar','sono'], excerpt:'Quando o assusto é "Saúde" as artes marciais podem se destacar em muitos quesitos para uma melhor performance.', cover:'https://s2.glbimg.com/XJMQDUP5fYdw490yBva48dCDx9I=/e.glbimg.com/og/ed/f/original/2020/01/27/karate-3961086_1920.jpg',
+        content:[
+            'Os esportes físicos são muito benéficos para a saúde, tanto física quanto emocional. Alguns esportes contam com técnicas de respiração, disciplina, controle emocional entre outros.',
+            'Na máteria a seguir você vai conhecer dois desses esportes e suas participações para o bem-estar.',
+            '  ',
+            '"Muay Thai"',
+            'O Muay Thai ou "arte das oito armas" como também é conhecido, é uma dessas artes marciais que é um aliado a saúde. Foi criado na Tailândia e apresentado ao mundo, a arte marcial conhecida. Oferece uma série de benefícios, tais como:',
+            'Benefícios físicos: Melhora do condicionamento cardiovascular e respiratório, aumento da força, resistência e flexibilidade, queima calórica intensa, auxiliando no emagrecimento.',
+            'Benefícios mentais: Disciplina e autodeterminação fortalecidas, melhora da memória motora por meio da repetição de movimentos.',
+            'Redução do estresse e da ansiedade graças à liberação de endorfina, canalização saudável de emoções, como raiva e frustração.',
+            'Os treinos intensos combinam força, resistência, disciplina e técnica e isso acaba promovendo melhorias significativas na saúde cardiovascular, fortalecimento dos músculos, aumento da flexibilidade e da coordenação motora.',
+            'Além de auxiliar na perca de peso com suas atividades intensa praticadas nós treinos sendo elas: abdominais, flexões, polichinelos e etc, também ajuda na redução do estresse do dia a dia, no aumento de foco, disciplina e ajuda o aumento da autoconfiança.',
+
+
+          '"Jiu-jítsu"',
+          'Uma arte marcial japonesas que foca em combate corpo a corpo, utilizando alavancas, torções e projeção para dominar um adversário. O termo “jiu jitsu” significa “arte suave” que vem do jujutsu japonês uma arte marcial criada para autodefesa por samurais.',
+          'Seus principais golpes são: Mata Leão, Guilhotina, Triângulo',
+          'Praticado por todas as idades e todos os gêneros o "Jiu-jítsu" oferece inúmeras vantagens físicas e mentais, sendo uma excelente opção para quem busca uma atividade física completa e desafiadora.',
+          'Benefícios físicos: Melhora a força e a resistência, aumento da flexibilidade e mobilidade, melhora a capacidade cardiovascular, Auxílio na perda de peso e definição muscular',
+          'Benefícios mentais: Redução do estresse e ansiedade, aumento da auto-confiança e altoestima, desenvolvimento da disciplina e auto-controle, aprendizagem e auto-defesa',
+          'Conclusões Finais',
+          'Tanto o jiu jitsu quanto o muay thai são artes marciais que trazem diversos benefícios para nosso corpo. E mesmo sendo modalidades tão distintas uma da outra elas se complementam, já que o jiu jitsu foca na luta de chão e finalizações e o Muay thai luta em pé, tendo socos, chutes joelhadas ambas partes oferecendo as habilidades de autodefesa.',
+        ]},
+      {id:'sau-2', cat:'Saúde', title:'Aplicativo comunitário simula fila única para doação de sangue', author:'Mateus Campos', date:'19/08/2025 10:00',
+        tags:['doação','tecnologia'], excerpt:'Plataforma integra bancos de sangue e avisa quando um tipo está em falta.', cover:placeholder('Doação'),
+        content:[
+          'A ideia é reduzir perdas por validade e deslocamentos desnecessários.',
+          'Usuários podem gamificar doações em campanhas locais.'
+        ]},
+
+      // Beleza
+      {id:'bel-1', cat:'Beleza', title:'Glass skin tropical: técnica ganha versão leve para o verão', author:'Bianca Pires', date:'20/08/2025 09:50',
+        tags:['skincare','tendência'], excerpt:'Combinação de sérum aquoso e protetor em gel promete brilho sem pesar.', cover:placeholder('Beleza'),
+        content:[
+          'Dermatologistas lembram da reaplicação de protetor a cada 3 horas.',
+          'Brumas minerais têm ganhado espaço nas bolsas de praia.'
+        ]},
+      {id:'bel-2', cat:'Beleza', title:'Cabelos cacheados: corte borboleta valoriza volume natural', author:'João Vilela', date:'18/08/2025 16:05',
+        tags:['cachos','corte'], excerpt:'Profissionais adaptam camadas para estruturas capilares diferentes.', cover:placeholder('Cachos'),
+        content:[
+          'Finalizações com difusor frio ajudam a reduzir frizz.',
+          'Produtos sem sulfato mantêm a definição por mais tempo.'
+        ]},
+
+      // Entretenimento
+      {id:'ent-1', cat:'Entretenimento', title:'A espera acabou! Justin Bieber lança álbum após anos de espera.', author:'Lívia', date:'25/08/2025 21:10',
+        tags:['festival','música'], excerpt:'Justin Bieber retorna com álbum intimista e experimental após quatro anos de hiato.', cover:'https://d.ibtimes.co.uk/en/full/1745538/justin-biebers-swag-album.png?w=1600&h=900&q=88&f=fe4073a5559550169bee21ab10cebb8e',
+        content:[
+          'Justin Bieber voltou à cena musical com o lançamento surpresa do álbum SWAG, seu primeiro projeto em quatro anos desde Justice (2021). O sétimo álbum do cantor traz uma sonoridade mais intimista e experimental, refletindo a sua evolução pessoal, abordando temas como amor, paternidade, fé e vulnerabilidade. Com 21 faixas, o disco mistura influências do R&B contemporâneo com elementos dos anos 1980 e conta com a participação de produtores renomados.',
+          'A recepção crítica ao álbum foi mista. Enquanto alguns elogiaram a maturidade vocal e a atmosfera emocional das músicas, outros apontaram falhas nas letras e a falta de coesão do projeto, citando a presença de interlúdios e faixas experimentais que podem dispersar o ouvinte. No Brasil, algumas críticas destacaram o álbum como repetitivo e pouco estruturado, embora reconhecendo a autenticidade do artista.',
+          'Para os fãs, SWAG representa uma expressão sincera da nova fase de Bieber, especialmente em relação ao seu papel como marido e pai. Canções como "Go Baby" e "Dadz Love" foram celebradas pela conexão emocional que proporcionam, mostrando um artista mais vulnerável e disposto a se reinventar. Apesar das divergências críticas, o álbum reforça a relevância de Justin Bieber na música contemporânea.',
+
+        
+        ]},
+      {id:'ent-2', cat:'Entretenimento', title:'Série “Portos Invisíveis” estreia com mistério e fotografia marcante', author:'Nuno Azevedo', date:'22/08/2025 07:30',
+        tags:['séries','streaming'], excerpt:'Produção nacional explora histórias de comunidades ribeirinhas.', cover:placeholder('Série'),
+        content:[
+          'Crítica elogia o elenco diverso e os cenários naturais.',
+          'A trilha sonora combina percussões regionais e eletrônica ambiente.'
+        ]}
+    ];
+
+    // --------------------------
+    // Utilidades
+    // --------------------------
+    function placeholder(text){
+      const bg = encodeURIComponent('#0ea5e9');
+      const fg = encodeURIComponent('#ffffff');
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='675'>\
+        <defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#1d4ed8'/><stop offset='100%' stop-color='#0ea5e9'/></linearGradient></defs>\
+        <rect width='100%' height='100%' fill='url(#g)'/>\
+        <g fill='${fg}' font-family='Verdana,Arial' font-size='64' font-weight='700' text-anchor='middle'>\
+          <text x='600' y='360' opacity='0.9'>${text}</text>\
+        </g></svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    const $ = (sel, el=document) => el.querySelector(sel);
+    const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+
+    const state = {
+      cat: 'Todos',
+      q: '',
+      page: 1,
+      perPage: 9,
+      saves: new Set(JSON.parse(localStorage.getItem('saves')||'[]')),
+      theme: localStorage.getItem('theme') || 'dark'
+    };
+
+    if(state.theme==='light') document.body.classList.add('light');
+
+    function slugify(s){return s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'')}
+    function fmtDate(br){return br}
+
+    function renderTabs(){
+      const tabs = $('#tabs');
+      tabs.innerHTML = '';
+      CATS.forEach(c=>{
+        const a = document.createElement('a');
+        a.className = 'tab' + (state.cat===c?' active':'');
+        a.textContent = c;
+        a.href = `#/categoria/${slugify(c)}`;
+        tabs.appendChild(a);
+      })
+    }
+
+    function renderTicker(){
+      const t = $('#ticker');
+      t.innerHTML = '';
+      ARTICLES.slice(0,8).forEach(a=>{
+        const pill = document.createElement('a');
+        pill.href = `#/artigo/${a.id}`;
+        pill.className = 'pill';
+        pill.textContent = a.title;
+        t.appendChild(pill);
+      })
+    }
+
+    function cardFor(article){
+      const tpl = $('#tplCard');
+      const node = tpl.content.cloneNode(true);
+      const img = $('img.cover', node); img.src = article.cover; img.alt = article.title;
+      const link = $('a.link', node); link.textContent = article.title; link.href = `#/artigo/${article.id}`;
+      $('.category', node).textContent = article.cat;
+      $('.excerpt', node).textContent = article.excerpt;
+      $('.date', node).textContent = fmtDate(article.date);
+      $('.author', node).textContent = article.author;
+      const btnSave = $('.btn-save', node);
+      btnSave.textContent = state.saves.has(article.id) ? '★' : '☆';
+      btnSave.addEventListener('click', (e)=>{
+        e.preventDefault();
+        if(state.saves.has(article.id)) state.saves.delete(article.id); else state.saves.add(article.id);
+        localStorage.setItem('saves', JSON.stringify([...state.saves]));
+        btnSave.textContent = state.saves.has(article.id) ? '★' : '☆';
+      });
+      return node;
+    }
+
+    function renderFeed(){
+      const feed = $('#feed');
+      const list = filteredArticles();
+      const start = 0;
+      const end = state.page * state.perPage;
+      const pageItems = list.slice(start, end);
+      feed.innerHTML = '';
+
+      // Destaque primeiro
+      if(pageItems[0]){
+        const a0 = pageItems[0];
+        const hero = document.createElement('article');
+        hero.className = 'card shadow mb-3';
+        hero.innerHTML = `
+          <img class="cover" src="${a0.cover}" alt="${a0.title}"/>
+          <div class="card-body">
+            <div class="row mb-1"><span class="badge"><span class="dot" style="width:8px;height:8px;border-radius:999px;background:var(--accent)"></span>${a0.cat}</span><span class="space"></span><a class="chip" href="#/artigo/${a0.id}">Ler agora →</a></div>
+            <a class="title" href="#/artigo/${a0.id}"><strong>${a0.title}</strong></a>
+            <p class="excerpt">${a0.excerpt}</p>
+            <div class="meta"><span>${fmtDate(a0.date)}</span><span>•</span><span>${a0.author}</span></div>
+          </div>`;
+        feed.appendChild(hero);
+      }
+
+      // Grade
+      const grid = document.createElement('div');
+      grid.style.display='grid'; grid.style.gridTemplateColumns='repeat(auto-fill,minmax(260px,1fr))'; grid.style.gap='16px';
+      pageItems.slice(1).forEach(a=> grid.appendChild(cardFor(a)) );
+      feed.appendChild(grid);
+
+      $('#btnMais').classList.toggle('hide', list.length <= end);
+    }
+
+    function filteredArticles(){
+      let list = ARTICLES.slice();
+      if(state.cat && state.cat!=='Todos') list = list.filter(a=>a.cat===state.cat);
+      if(state.q) {
+        const q = state.q.toLowerCase();
+        list = list.filter(a=>
+          a.title.toLowerCase().includes(q) ||
+          a.excerpt.toLowerCase().includes(q) ||
+          a.tags.join(' ').toLowerCase().includes(q)
+        );
+      }
+      // ordenar por data (dd/mm/yyyy hh:mm)
+      list.sort((a,b)=>{
+        const pa=a.date.split(/[\/\s:]/).map(Number); // d,m,y,h,m
+        const pb=b.date.split(/[\/\s:]/).map(Number);
+        const da=new Date(pa[2],pa[1]-1,pa[0],pa[3],pa[4]);
+        const db=new Date(pb[2],pb[1]-1,pb[0],pb[3],pb[4]);
+        return db-da;
+      })
+      return list;
+    }
+
+    function renderTrending(){
+      const wrap = $('#trending');
+      wrap.innerHTML='';
+      filteredArticles().slice(0,5).forEach(a=>{
+        const x = document.createElement('a');
+        x.className = 'chip';
+        x.href = `#/artigo/${a.id}`;
+        x.textContent = a.title;
+        wrap.appendChild(x);
+      })
+    }
+
+    function renderTags(){
+      const wrap = $('#tags');
+      const all = new Map();
+      ARTICLES.forEach(a=> a.tags.forEach(t=> all.set(t, (all.get(t)||0)+1)) );
+      wrap.innerHTML='';
+      [...all.entries()].sort((a,b)=>b[1]-a[1]).slice(0,10).forEach(([tag,_])=>{
+        const x = document.createElement('a'); x.className='chip'; x.href=`#/tag/${slugify(tag)}`; x.textContent = '#'+tag; wrap.appendChild(x);
+      })
+    }
+
+    function renderArticle(id){
+        const a = ARTICLES.find(x=>x.id===id);
+        const view = $('#articleView');
+        if(!a){ view.innerHTML = '<p>Artigo não encontrado.</p>'; return; }
+        view.innerHTML = `
+          <div class="article-hero">
+            <img class="cover" src="${a.cover}" alt="${a.title}" />
+            <div>
+              <span class="badge">${a.cat}</span>
+              <h1 class="mb-1">${a.title}</h1>
+              <div class="meta mb-2"><span>${fmtDate(a.date)}</span><span>•</span><span>${a.author}</span></div>
+              <div class="row">
+                ${a.tags.map(t=>`<a class='chip' href='#/tag/${slugify(t)}'>#${t}</a>`).join('')}
+                <span class="space"></span>
+                <button class="btn" id="btnShare">Compartilhar</button>
+                <button class="btn" id="btnSaveOne">${state.saves.has(a.id)?'★':'☆'}</button>
+              </div>
+            </div>
+          </div>
+        <article class="article-content mb-3">${a.content.map(p=> p ).join('')}</article>
+        <div class="row">
+          <a class="chip" href="#/">← Voltar</a>
+        </div>
+      `;
+      $('#btnShare')?.addEventListener('click', async ()=>{
+        const url = location.href;
+        try{ await navigator.clipboard.writeText(url); alert('Link copiado!'); }catch{ alert('Não foi possível copiar.'); }
+      })
+      $('#btnSaveOne')?.addEventListener('click', ()=>{
+        if(state.saves.has(a.id)) state.saves.delete(a.id); else state.saves.add(a.id);
+        localStorage.setItem('saves', JSON.stringify([...state.saves]));
+        $('#btnSaveOne').textContent = state.saves.has(a.id)?'★':'☆';
+      })
+    }
+
+    // --------------------------
+    // Roteamento
+    // --------------------------
+    function route(){
+      const hash = location.hash || '#/'
+      const [_, path, param] = hash.split('/');
+
+      // reset
+      state.page = 1;
+      $('#homeView').classList.add('hide');
+      $('#articleView').classList.add('hide');
+
+      if(path===''){
+        state.cat='Todos'; state.q=''; $('#q').value='';
+        renderTabs(); renderTicker(); renderTrending(); renderTags(); renderFeed();
+        $('#homeView').classList.remove('hide');
+      }
+      else if(path==='categoria'){
+        const cat = CATS.find(c=>slugify(c)===param) || 'Todos';
+        state.cat = cat; state.q=''; $('#q').value='';
+        renderTabs(); renderTicker(); renderTrending(); renderTags(); renderFeed();
+        $('#homeView').classList.remove('hide');
+      }
+      else if(path==='artigo'){
+        renderTabs(); renderArticle(param); $('#articleView').classList.remove('hide');
+      }
+      else if(path==='tag'){
+        const tag = decodeURIComponent(param||'');
+        state.q = tag.replace(/-/g,' '); $('#q').value = state.q;
+        state.cat='Todos'; renderTabs(); renderTicker(); renderTrending(); renderTags(); renderFeed();
+        $('#homeView').classList.remove('hide');
+      }
+      else{
+        // páginas simples
+        const view = $('#articleView');
+        view.classList.remove('hide');
+        view.innerHTML = `
+          <h1 class='mb-2'>${path[0].toUpperCase()+path.slice(1)}</h1>
+          <p>Esta é uma página informativa fictícia do portal.</p>
+          <a class='chip' href='#/'>← Voltar</a>
+        `;
+      }
+    }
+
+    window.addEventListener('hashchange', route);
+
+    // --------------------------
+    // Eventos UI
+    // --------------------------
+    $('#q').addEventListener('input', (e)=>{ state.q = e.target.value.trim(); state.page=1; renderFeed(); renderTrending(); })
+    $('#btnMais').addEventListener('click', ()=>{ state.page++; renderFeed(); })
+
+    $('#btnTheme').addEventListener('click', ()=>{
+      document.body.classList.toggle('light');
+      state.theme = document.body.classList.contains('light') ? 'light' : 'dark';
+      localStorage.setItem('theme', state.theme);
+    })
+
+    $('#btnAssinar').addEventListener('click', ()=>{
+      $('#email').focus();
+      window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+    })
+
+    $('#formNewsletter').addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const email = $('#email').value.trim();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { $('#nlMsg').textContent='Digite um e-mail válido.'; return;}
+      const list = JSON.parse(localStorage.getItem('newsletter')||'[]');
+      if(!list.includes(email)) list.push(email);
+      localStorage.setItem('newsletter', JSON.stringify(list));
+      $('#nlMsg').textContent = 'Inscrição realizada! (simulado)';
+      $('#email').value='';
+    })
+
+    $('#btnMenu').addEventListener('click', ()=>{
+      const nav = $('#tabs');
+      nav.classList.toggle('hide');
+      if(!nav.classList.contains('hide')) nav.scrollIntoView({behavior:'smooth'});
+    })
+
+    // --------------------------
+    // Inicialização
+    // --------------------------
+    renderTabs(); renderTicker(); renderTrending(); renderTags(); renderFeed();
+    route();
+  </script>
+</body>
+</html>
+  
